@@ -1,0 +1,467 @@
+% This is samplepaper.tex, a sample chapter demonstrating the
+% LLNCS macro package for Springer Computer Science proceedings;
+% Version 2.21 of 2022/01/12
+%
+\documentclass[runningheads]{llncs}
+\usepackage{esvect}
+%
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+positioning,
+shapes.geometric,
+calc
+}
+\usepackage{placeins}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{esvect}
+\usepackage{float}
+\usepackage{capt-of}
+\usepackage{enumitem}
+\usepackage{listings}
+\setlength{\textfloatsep}{5pt}
+\setlength{\floatsep}{4pt}
+\setlength{\intextsep}{4pt}
+% T1 fonts will be used to generate the final print and online PDFs,
+% so please use T1 fonts in your manuscript whenever possible.
+% Other font encondings may result in incorrect characters.
+%
+% Used for displaying a sample figure. If possible, figure files should
+% be included in EPS format.
+%
+% If you use the hyperref package, please uncomment the following two lines
+% to display URLs in blue roman font according to Springer's eBook style:
+%\usepackage{color}
+%\renewcommand\UrlFont{\color{blue}\rmfamily}
+%\urlstyle{rm}
+\usepackage{amssymb}
+\begin{document}
+%
+\title{A Hybrid Stacked Ensemble Framework for Stress Detection Using Out-of-Fold Predictions}
+\titlerunning{Hybrid OOF Framework for Stress Detection}
+%
+%\titlerunning{Abbreviated paper title}
+% If the paper title is too long for the running head, you can set
+% an abbreviated paper title here
+%
+\author{Swaraj Chaudhari\inst{1} \and
+Dipti Jadhav\inst{2}}
+%
+\authorrunning{Swaraj et al}
+% First names are abbreviated in the running head.
+% If there are more than two authors, 'et al.' is used.
+%
+\institute{Department of Computer Science and Engineering,
+Ramrao Adik Institute Of Technology,
+D.Y. Patil Deemed to be University
+Nerul, Navi Mumbai, India
+\email{swaraj.chaudhari@dypatil.edu}\\
+\and
+Department of Computer Science and Engineering,
+Ramrao Adik Institute Of Technology,
+D.Y. Patil Deemed to be University
+Nerul, Navi Mumbai, India\\
+\email{dipti.jadhav@rait.ac.in}}
+%
+\maketitle  
+% typeset the header of the contribution
+%
+\begin{abstract}
+Stress becomes a key health problem when the timely diagnosis is obtained, especially in the context of demanding work environments. The timely detection of stress reduces the possibility of health problems in the future. This paper proposes a new stress detection system using physiology-based data and the Out-of-Fold (OOF) method.
+
+The proposed stress detection system uses multi-modal physiological data such as Electrodermal Activity (EDA), Heart Rate (HR), Blood Volume Pulse (BVP), Skin Temperature (TEMP), and Accelerometer (ACC).
+
+Different machine learning and deep learning algorithms are used in this work for accurate stress classification, Light Gradient Boosting Machine (LightGBM), Gated Recurrent Unit (GRU), Long Short-Term Memory (LSTM), and Transformer V2. Different preprocessing and feature extraction methods are used to increase the accuracy of prediction. The Out-of-Fold (OOF) stacking algorithm is used in this paper to overcome the problem of overfitting in training while increasing the training bias of the models.
+
+Experimental results demonstrate that the combination of proposed machine learning models with the Out-of-Fold (OOF) method provides better accuracy in stress detection than individual models.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Stress Detection, Out-of-Fold Stacking, LightGBM, GRU, LSTM, Transformer V2, Physiological Signals, Ensemble Learning.
+
+%
+%
+%
+\section{Introduction}
+The rise in workload, pressure at the educational level, and poor lifestyle choices can be linked to stress being the main health issue in modern times.\cite{xiang2025,amin2025}.
+
+Due to the development of sensors, it is possible to obtain data on Electrodermal Activity (EDA), heart rate (HR), blood volume pulse (BVP), temperature (TEMP), electrocardiography (ECG), and accelerometry (ACC) \cite{taskasaplidis2024,bobade2020}. This kind of data provides insights into the human reaction to stress behavior. Stress behavior detection using questionnaires and clinical observation is a subjective process that cannot take place all the time \cite{taskasaplidis2024}. On the contrary, analysis of stress behavior based on machine learning of physiological signals is objective\cite{xiang2025,kumar2021}.
+\vspace{0.2cm}
+
+
+A number of prediction-based methodologies that employ machine learning (ML) and deep learning (DL) algorithms have been put forward to differentiate between various physiological stress conditions. While ML methods like LightGBM have achieved satisfactory accuracy levels, DL networks such as LSTM, GRU, and Transformer V2 have shown better performance in modeling temporal dependency from physiological sequences. However, even advanced systems have still been plagued with problems such as overfitting, poor generalization capability, inadequate use of multi-modal information, and modeling of statistical and temporal dependencies. \cite{xiang2025,amin2025,bobade2020,kumar2021}
+
+In addition, latest studies have confirmed that the use of multiple physiological modalities in predicting stress is better than using a single physiological modality. Each modality brings its own unique characteristics of human body’s stress response and the fusion helps in better integration of knowledge. Ensemble learning approaches have also shown more robustness using the strengths of multiple models.\cite{xiang2025,amin2025,taskasaplidis2024}
+\vspace{0.2cm}
+A multimodal approach to stress prediction using an Out-of-Fold (OOF) stacking ensemble strategy is suggested in this research. In particular, the multimodal approach uses the LightGBM, GRU, LSTM, and Transformer V2 algorithms to analyze statistical and temporal properties of physiological signals by creating unbiased meta-features using OOF and applying the boosting meta-learner. As a result, OOF stacking together with the LightGBM algorithm are used.
+
+To sum up, the proposed multimodal framework is based on out-of-fold stacking with multi-sequence learning and boosting. This framework can be defined as a hybrid predictive method utilizing an OOF ensemble strategy.
+
+
+\section{Literature Survey}
+The recent developments in the field of wearable sensors technology and artificial intelligence have been very useful in developing the stress detection systems. The wearable sensors continuously capture physiological signals including electrodermal activity (EDA), heart rate (HR), blood volume pulse (BVP), skin temperature (TEMP), electrocardiogram (ECG) and accelerometer (ACC). Several types of machine learning, deep learning, and ensemble learning algorithms have been studied by researchers in order to enhance the performance of stress prediction models.
+A multimodal deep learning framework using physiological data gathered from wearables for predicting stress was suggested by Xiang et al\cite{xiang2025}. The multimodal framework utilizes both temporal and frequency domain features to enhance stress classification accuracy. It was shown in the paper that multimodal physiological data greatly surpass single modal systems in stress level recognition
+
+Stress detection reproducibility with consumer wearables was the objective of research by Amin et al.\cite{amin2025}, who worked to develop better models for stress detection on different platforms and emphasized the importance of strong pre-processing and standardized evaluations for real-world applications of the problem.
+Taskasaplidis et al\cite{taskasaplidis2024}. conducted a detailed survey on the approaches to stress detection based on wearable sensors. The review included comparisons between several machine learning and deep learning algorithms used for the task, physiological signals widely used for stress recognition, and challenges associated with limited datasets, feature extraction, multimodal data fusion, and generalizability of models. They proposed the use of ensemble learning methods.
+Bobade and Vani \cite{bobade2020} presented stress prediction models based on machine learning and deep learning methods applied to multi-modal physiological signals. They found that utilizing several physiological signals in their models outperformed single signal models, but overfitting was still an issue in their experiments.
+Kumar et al\cite{kumar2021}. presented a hierarchical deep neural network model for stress state prediction based on IoT-based physiological biomarkers. The model was able to learn hierarchical features well and achieve better stress state classification accuracy, while recommending further improvements for population generalization.
+Iqbal et al\cite{iqbal2022}. presented a Stress-Predict dataset which was gathered from wearable sensors and demonstrated the potential of continuously monitoring stress states in real-world settings. It provided a benchmark dataset for future work.
+Real-time stress prediction models were designed using wearable physiological sensing devices by Lazarou and Exarchos\cite{lazarou2024}. This research focused on continuous monitoring of physiological signals and showed how machine learning methods can be used for efficient stress level prediction in practical healthcare.
+Zhang et al\cite{zhang2020}. considered multimodal emotion recognition techniques combining physiological, visual, and behavioral cues. Different feature extraction and machine learning methods were analyzed, showing that multimodality increases emotion recognition accuracy compared to unimodality.
+
+
+On the  other hand, current approaches used for stress detection are mostly ML or DL techniques, both of which show their deficiencies in modeling the inherent correlations of the physiology signal. Also, these methods tend to face problems of overfitting owing to small sample size and low generalizability due to variations in the population. In addition, most of these recent approaches deal with only unimodal physiological signals and do not use any form of model ensembling techniques. An out-of-fold hybrid ensemble approach using GRU, LSTM, Transformer V2, and LightGBM is suggested in the current study for the detection of stress.
+
+Moreover, current research focuses mainly on classifiers that analyze the models, ignoring the possible information available via other kinds of learning strategies. Stacking approaches that avoid leakage of information during the training process of the model are yet to be developed. Also, some deep learning techniques are computationally expensive and are unable to work efficiently with real-life physiological signals acquired via wearable devices.
+
+\subsection*{Contribution of Proposed Work}
+\setlength{\parskip}{4pt}
+
+The key contributions of this work can be summarized as follows:
+
+
+An innovative hybrid multimodal stress detection system combining LightGBM, GRU, LSTM, and Transformer V2 models is developed to enhance stress detection based on physiological signals.
+
+ The Out-of-Fold (OOF) stacking approach is applied to leverage the output from different base learners without causing overfitting problems.
+
+ Multimodal physiological data such as EDA, HR, BVP, TEMP, ECG, and ACC are employed to exploit diverse features to detect stress efficiently in a multiclass setting.
+
+ The extensive experimental results show that the proposed system achieves superior performance compared to other machine learning and deep learning methods based on Accuracy, F1-score, ROC-AUC, and confusion matrix metrics.
+
+\section*{Dataset and Preprocessing}
+\subsection*{Dataset Description}
+
+The data used in the research was obtained from Dryad Data Repository and was published by Hosseini et al. The data consists of collected information on continuous stress monitoring of nurses using physiological sensing in a hospital environment through the use of wearable technology.
+
+The dataset includes physiological signals collected from 15 nurses during their normal shifts in hospitals. Over 1,250 hours of physiological data have been collected through 2 phases in the year 2020 using Empatica E4 wearables. Physiological signals collected include Electrodermal Activity (EDA), Heart Rate (HR), Skin Temperature (TEMP), Inter-beat Interval (IBI) and Blood Volume Pulse (BVP), and Accelerometer (ACC) signals. Stress event annotations and surveys are available in the associated survey file.
+
+\subsection*{Data Preprocessing and Feature Extraction}
+
+Since physiological signals have different sample rates, it was necessary to preprocess the data in order to prepare the dataset for machine learning and deep learning models. The physiological signals have been synchronized and represented in a unified format before the feature extraction and model building process. As described in the documentation of the dataset, synchronization of the physiological signals and common sampling rate is used for stress detection.
+
+In this work, the preprocessed physiological signals have been further represented in the form of 48-dimensional vector for machine learning purposes, which is saved in the processed file called combinedlagEDA.csv. This 48-feature vector serves as the input for the hybrid stress detection model proposed.
+
+Therefore, the processed dataset contains 12,445 samples and 48 input features, as well as one target stress label. Hence, the data representation used in this paper can be expressed using Eq.~\ref{eq:dataset}.
+
+\begin{equation}
+X \in \mathbb{R}^{12445 \times 48}
+\label{eq:dataset}
+\end{equation}
+
+where $X$ stands for the feature matrix.
+
+The 48 features representation includes the engineered features based on the physiological sensor measurements. In the current implementation, these features consist of lag-based EDA features, EDA statistical features, HRR-related features, and temperature features.
+
+\subsection*{Dataset Splitting}
+First, the data was divided into training and test sets before evaluation. Training set was used for model building and generating out-of-fold (OOF) predictions, while the test set was used to evaluate the trained models.
+
+In the current implementation, the training and test sets consist of 9,956 and 2,489 instances, which results in 12,445 processed instances in total.
+
+Next, the training set was used to conduct the five-fold OOF stacking, while the test set was used to evaluate the base learners and the suggested ensemble.
+
+\newpage
+\section*{Proposed Methodology}
+
+In the suggested framework, the aim is to recognize stress using the information from various sources using data gathered from wearable sensors. This framework uses multi-signal processing to recognize stress from a physiological perspective. The first stage would be preprocessing, which involves noise reduction for improving the quality and consistency of the signal.
+\vspace{4pt}
+
+
+
+\subsection*{Hybrid OOF Stacking Framework}
+
+The overall workflow of the proposed hybrid Out-of-Fold (OOF) stacking
+framework is illustrated in Fig.~\ref{fig:oof}. The diagram shows the
+five-fold validation process, the four base learners, the generation and
+combination of OOF predictions, and the LightGBM meta-learner used for
+final stress classification.
+
+\begin{figure*}[h t]
+\centering
+\resizebox{0.70\columnwidth}{!}{
+\footnotesize
+
+\begin{tikzpicture}[
+node distance=0.6cm,
+block/.style={
+draw,
+rectangle,
+rounded corners,
+minimum width=2.8cm,
+minimum height=0.9cm,
+align=center
+},
+smallblock/.style={
+draw,
+rectangle,
+rounded corners,
+minimum width=3cm,
+minimum height=1cm,
+align=left
+},
+arrow/.style={
+->,
+thick
+}
+]
+
+%---------------- TOP ----------------%
+
+\node[block] (dataset)
+{Full Dataset $(X,y)$};
+
+\node[block, below=of dataset] (kfold)
+{K-Fold Cross Validation $(K=5)$};
+
+\draw[arrow] (dataset) -- (kfold);
+
+%---------------- FOLDS ----------------%
+
+\node[smallblock, below left=1.5cm and 5cm of kfold] (f1)
+{\textbf{Fold 1}\\
+Train: F2,F3,F4,F5\\
+Validate: F1};
+
+\node[smallblock, right=0.5cm of f1] (f2)
+{\textbf{Fold 2}\\
+Train: F1,F3,F4,F5\\
+Validate: F2};
+
+\node[smallblock, right=0.5cm of f2] (f3)
+{\textbf{Fold 3}\\
+Train: F1,F2,F4,F5\\
+Validate: F3};
+
+\node[smallblock, right=0.5cm of f3] (f4)
+{\textbf{Fold 4}\\
+Train: F1,F2,F3,F5\\
+Validate: F4};
+
+\node[smallblock, right=0.5cm of f4] (f5)
+{\textbf{Fold 5}\\
+Train: F1,F2,F3,F4\\
+Validate: F5};
+
+%---------------- CONNECTIONS ----------------%
+
+\draw[arrow] (kfold.south) -- (f1.north);
+\draw[arrow] (kfold.south) -- (f2.north);
+\draw[arrow] (kfold.south) -- (f3.north);
+\draw[arrow] (kfold.south) -- (f4.north);
+\draw[arrow] (kfold.south) -- (f5.north);
+
+%---------------- BASE MODELS ----------------%
+
+\node[block, below=2cm of f3] (base)
+{Base Models (Parallel Execution)\\
+LightGBM $|$ GRU $|$ LSTM $|$ Transformer V2};
+
+\draw[arrow] (f1.south) -- (base.north);
+\draw[arrow] (f2.south) -- (base.north);
+\draw[arrow] (f3.south) -- (base.north);
+\draw[arrow] (f4.south) -- (base.north);
+\draw[arrow] (f5.south) -- (base.north);
+
+%---------------- VALIDATION ----------------%
+
+\node[block, below=of base] (val)
+{Validation Predictions\\
+$P_{\mathrm{LGBM}},\,P_{\mathrm{GRU}},\,P_{\mathrm{LSTM}},\,P_{\mathrm{Transformer V2}}$};
+
+\draw[arrow] (base) -- (val);
+
+%---------------- OOF ----------------%
+
+\node[block, below=of val] (oof)
+{Combine all fold predictions)};
+
+\draw[arrow] (val) -- (oof);
+
+%---------------- META FEATURES ----------------%
+
+\node[block, below=of oof] (meta)
+{Meta-Feature Matrix ($Z$)\\
+$Z=[P_{\mathrm{LGBM}},\,P_{\mathrm{GRU}},\,P_{\mathrm{LSTM}},\,P_{\mathrm{Transformer V2}}]$};
+
+
+\draw[arrow] (oof) -- (meta);
+
+%---------------- META LEARNER ----------------%
+
+\node[block, below=of meta] (learner)
+{Meta Learner (LightGBM)};
+
+\draw[arrow] (meta) -- (learner);
+
+%---------------- FINAL ----------------%
+
+\node[block, below=of learner] (final)
+{Final Prediction\\
+$\hat{y} = Meta(Z)$\\
+Stress Class + Confidence};
+
+\draw[arrow] (learner) -- (final);
+\end{tikzpicture}
+}
+\caption{Out-of-Fold (OOF) stacking mechanism using K-fold cross-validation for hybrid stress detection.}
+\label{fig:oof}
+\end{figure*}
+
+A multistage ensemble validation method is employed in order to enhance generalization while reducing overfitting. In each cycle, data is split into five subsets; four subsets serve the purpose of training, while the fifth one is reserved for validation.
+
+\begin{equation}
+D = \{D_1, D_2, D_3, D_4, D_5\}
+\label{eq:folds}
+\end{equation}
+
+The five-fold data partition is represented in Eq.~\ref{eq:folds}.
+
+For each fold, the training and validation process is defined as:
+
+\begin{equation}
+Train_i = D \setminus D_i
+\label{eq:train}
+\end{equation}
+
+The training subset used in each fold is defined in Eq.~\ref{eq:train}.
+
+The base models generate OOF predictions, which are combined to form the meta-feature matrix as shown in Eq.~\ref{eq:oofmeta}:
+
+\begin{equation}
+Z_{OOF}=[P_{gru},P_{lstm},P_{Transformer V2},P_{lgbm}]
+\label{eq:oofmeta}
+\end{equation}
+
+The resulting prediction outcomes from both models are then subjected to processing in a second decision-making layer. The proposed approach to stacked ensemble learning contributes to enhanced classification performance, generalization ability, and robustness of the models.
+
+\subsection*{Experimental Results}
+
+
+The performance of the hybrid out-of-fold stacked ensemble approach was evaluated on multimodal physiological stress data, which consisted of multiple physiological measurements collected from wearable sensing modalities. The dataset was partitioned into training and validation subsets through an iterative validation strategy.
+
+The developed framework was comparatively evaluated alongside several reference approaches consisting of both sequential and ensemble-oriented predictive architectures through multiple evaluation indicators related to predictive consistency and classification effectiveness. 
+
+Table~\ref{tab:results} summarizes the comparative performance of the four base models and the proposed hybrid OOF framework in terms of accuracy, precision, recall, and F1-score.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparative Evaluation of predictive approches}
+\label{tab:results}
+\scriptsize
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\hline
+GRU & 0.86 & 0.89 & 0.87 & 0.89 \\
+LSTM & 0.90 & 0.93 & 0.88 & 0.92 \\
+Transformer V2 & 0.86 & 0.92 & 0.92 & 0.92 \\
+LightGBM & 0.96 & 0.96 & 0.95 & 0.95 \\
+\textbf{Hybrid OOF} & \textbf{0.97} & \textbf{0.97} & \textbf{0.97} & \textbf{0.97} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection*{Performance Analysis}
+The classification accuracy of the four base models, namely GRU, LSTM,
+Transformer V2, and LightGBM, along with the proposed Hybrid OOF
+stacking framework, is compared in Fig.~\ref{fig:accuracy}. The figure
+illustrates the differences in predictive accuracy across the individual
+base learners and the proposed stacked ensemble.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\linewidth]{Model Accuracy.png}
+\caption{Accuracy comparison of different models for stress detection.}
+\label{fig:accuracy}
+\end{figure}
+
+The multiclass ROC-AUC performance of the evaluated models is presented
+in Fig.~\ref{fig:roc}. The figure compares the ROC curves of the GRU,
+LSTM, Transformer V2, LightGBM, and Hybrid OOF models across the stress
+classes, providing a visual assessment of their class-discrimination
+capability.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\linewidth]{roc curve.png}
+\caption{ROC-AUC comparison of different models using multiclass evaluation.}
+\label{fig:roc}
+\end{figure}
+
+Experiments showed that the proposed hybrid OOF ensembling approach generated better results with high stability in stress recognition than traditional models. By combining different prediction models, it became possible to capture not only statistical but also sequential patterns in biological signals.
+
+This system had a total classification accuracy rate of 96.6\%. At the same time, it provided balanced predictive results concerning stress classes. According to further analyses, there was an improvement in terms of classification consistency and higher generalization capabilities.
+
+\clearpage
+\section{Conclusion}
+
+In this paper, we introduced an ensemble stress recognition framework through the application of Out-of-Fold stacking. The proposed approach combines multiple predictive techniques  to enhance accuracy in classification and minimize overfitting during training. Unlike using a particular learning method, the proposed framework leverages several learning mechanisms to analyze the temporal and statistical features of biosignal.
+From experimental observations, the results indicates that that our framework demonstrates superior results in terms of prediction and consistent output compared to individual methods. 
+%
+% ---- Bibliography ----
+%
+% BibTeX users should specify bibliography style 'splncs04'.
+% References will then be sorted and formatted in the correct style.
+%
+% \bibliographystyle{splncs04}
+% \bibliography{mybibliography}
+%
+\newpage
+\begingroup
+\footnotesize
+\begin{thebibliography}{00}
+
+\bibitem{xiang2025}
+Xiang, J. Z., Wang, W., Fang, J., Esquivel, L., and Su, H., ``A Multi-modal Deep Learning Approach for Stress Detection Using Intermittently Collected Physiological Signals,'' \textit{Frontiers in Physiology}, 2025.
+
+\bibitem{amin2025}
+Amin, O. B., Mishra, V., Tapera, T., Volpe, R., and Sathyanarayana, A., ``Extending Stress Detection Reproducibility to Consumer Wearable Sensors,'' \textit{arXiv Preprint}, 2025.
+
+\bibitem{taskasaplidis2024}
+Taskasaplidis, G. V., Fotiadis, D., and Bamidis, P. D., ``Review of Stress Detection Methods Using Wearable Sensors,'' \textit{IEEE Access}, 2024.
+
+\bibitem{bobade2020}
+Bobade, P., and Vani, M., ``Stress Detection with Machine Learning and Deep Learning Using Multimodal Physiological Data,'' in \textit{Proceedings of the 2020 Second International Conference on Inventive Research in Computing Applications (ICIRCA)}, Coimbatore, India, pp. 51--57, 2020.
+
+\bibitem{kumar2021}
+Kumar, A., Sharma, K., and Sharma, A., ``Hierarchical Deep Neural Network for Mental Stress State Detection Using IoT Based Biomarkers,'' \textit{Pattern Recognition Letters}, vol. 145, pp. 81--87, 2021.
+
+\bibitem{iqbal2022}
+Iqbal, T., Simpkin, A. J., Roshan, D., Glynn, N., Killilea, J., Walsh, J., et al., ``Stress Monitoring Using Wearable Sensors: A Pilot Study and Stress-Predict Dataset,'' \textit{Sensors}, vol. 22, p. 8135, 2022.
+
+\bibitem{lazarou2024}
+Lazarou, E., and Exarchos, T. P., ``Predicting Stress Levels Using Physiological Data: Real-time Stress Prediction Models Utilizing Wearable Devices,'' \textit{AIMS Neuroscience}, vol. 11, pp. 76--102, 2024.
+
+\bibitem{zhang2020}
+Zhang, J., Yin, Z., Chen, P., and Nichele, S., ``Emotion Recognition Using Multi-modal Data and Machine Learning Techniques: A Tutorial and Review,'' \textit{Information Fusion}, vol. 59, pp. 103--126, 2020.
+
+\bibitem{vijayakumar2020}
+Vijayakumar, S., Flynn, R., and Murray, N., ``A Comparative Study of Machine Learning Techniques for Emotion Recognition from Peripheral Physiological Signals,'' in \textit{2020 31st Irish Signals and Systems Conference (ISSC)}, Letterkenny, Ireland, 2020.
+
+\bibitem{jang2015}
+Jang, E. H., Park, B. J., Park, M. S., Kim, S. H., and Sohn, J. H., ``Analysis of Physiological Signals for Recognition of Boredom, Pain, and Surprise Emotions,'' \textit{Journal of Physiological Anthropology}, vol. 34, no. 1, p. 25, 2015.
+
+\bibitem{albertetti2020}
+Albertetti, F., Simalastar, A., and Rizzotti-Kaddouri, A., ``Stress Detection with Deep Learning Approaches Using Physiological Signals,'' in \textit{International Conference on IoT Technologies for HealthCare}, Springer, pp. 95--111, 2020.
+
+\bibitem{amalan2019}
+S.Amalan, Vaishali, B., Preejith, S., Joseph, J., and Sivaprakasam, M., ``Pre-surgery Stress Monitoring Using Heart Rate Variability Measures,'' in \textit{2019 41st Annual International Conference of the IEEE Engineering in Medicine and Biology Society (EMBC)}, pp. 4592--4595, 2019.
+
+\bibitem{cacioppo1990}
+Cacioppo, J. T., and Tassinary, L. G., ``Inferring Psychological Significance from Physiological Signals,'' \textit{American Psychologist}, vol. 45, p. 16, 1990.
+
+\end{thebibliography}
+\endgroup
+\end{document}
+
+
+
+
+
+
+
+
