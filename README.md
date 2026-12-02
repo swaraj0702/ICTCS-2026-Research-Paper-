@@ -78,9 +78,10 @@ The repository contains the research manuscript in PDF format and its LaTeX sour
 Conference: ICTCS 2026
 Research Area: Machine Learning, Deep Learning and Physiological Stress Detection
 
-👨‍💻 Author
+👨‍💻 Author, Co Author
 
-Swaraj Chaudhari
+- Swaraj Chaudhari
+- Dr Dipti Jadhav
 M.Tech – Computer Science and Engineering (Data Science)
 
 📌 Note
